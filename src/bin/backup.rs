@@ -24,20 +24,20 @@ trait ShopMailer {
     fn send_mail(&self, path: String) -> zbus::Result<()>;
 }
 
-#[derive(serde::Deserialize, serde::Serialize, zbus::zvariant::Type, zbus::zvariant::Value, Clone)]
+#[derive(serde::Deserialize, serde::Serialize, zbus::Type, zbus::Variant, Clone)]
 pub struct MailContact {
 	name: String,
 	email: String,
 }
 
-#[derive(serde::Deserialize, serde::Serialize, zbus::zvariant::Type)]
+#[derive(serde::Deserialize, serde::Serialize, zbus::Type)]
 pub enum RecipientType {
 	To,
 	Cc,
 	Bcc
 }
 
-#[derive(serde::Deserialize, serde::Serialize, PartialEq, zbus::zvariant::Type)]
+#[derive(serde::Deserialize, serde::Serialize, PartialEq, zbus::Type)]
 pub enum MessageType {
 	Plain,
 	Html
@@ -68,7 +68,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mailer = ShopMailerProxy::new(&dbus_connection).await?;
 
     let mailpath = mailer.create_mail().await?;
-    let mail = ShopMailProxy::builder(&dbus_connection).path(mailpath.clone())?.build().await?;
+    let mail = ShopMailProxy::builder(&dbus_connection).path(mailpath.clone()).build().await?;
 
     let now = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
     let dbdata = std::fs::read(dbfile)?;

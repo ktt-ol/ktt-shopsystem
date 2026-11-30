@@ -24,7 +24,7 @@ use rocket::data::Capped;
 use rocket::http::{Cookie, CookieJar};
 use std::{collections::HashMap, hash::BuildHasher};
 use zbus;
-use zbus::{Connection, proxy, zvariant::Type};
+use zbus::{Connection, proxy};
 use rand::{RngExt, distr::Alphanumeric};
 use chrono;
 use chrono::prelude::*;
@@ -248,7 +248,7 @@ struct Session {
     auth_users: bool,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct StockItem {
     ean: i64,
     name: String,
@@ -258,13 +258,13 @@ pub struct StockItem {
     guestprice: i32,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct ProductInfo {
 	ean: i64,
 	name: String,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct DetailedProductInfo {
 	ean: i64,
     aliases: Vec<i64>,
@@ -276,27 +276,27 @@ pub struct DetailedProductInfo {
     deprecated: bool,
 }
 
-#[derive(Type, Clone, Copy, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Copy, Deserialize, Serialize)]
 pub struct ProductDiff {
     ean: i64,
     diff: i32,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct InventoryData {
     supplier: i32,
     user: i32,
     operations: Vec<ProductDiff>
 }
 
-#[derive(Type, Clone, Copy, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Copy, Deserialize, Serialize)]
 pub struct PriceInfo {
     timestamp: i64,
     memberprice: i32,
     guestprice: i32,
 }
 
-#[derive(Type, Clone, Copy, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Copy, Deserialize, Serialize)]
 pub enum CashboxUpdateType {
     Loss,
     Withdrawal,
@@ -304,13 +304,13 @@ pub enum CashboxUpdateType {
     Deposit,
 }
 
-#[derive(Type, Clone, Copy, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Copy, Deserialize, Serialize)]
 pub struct CashboxUpdate {
     update_type: CashboxUpdateType,
     amount: i32,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct ProductMetadata {
     product_size: u32,
     product_size_is_weight: bool,
@@ -339,7 +339,7 @@ impl Default for ProductMetadata {
     }
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct RestockEntry {
 	timestamp: i64,
 	amount: u32,
@@ -348,7 +348,7 @@ pub struct RestockEntry {
 	best_before_date: i64,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct RestockEntryNamedSupplier {
 	timestamp: i64,
 	amount: u32,
@@ -357,7 +357,7 @@ pub struct RestockEntryNamedSupplier {
 	best_before_date: i64,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct BestBeforeEntry {
     ean: i64,
     name: String,
@@ -365,7 +365,7 @@ pub struct BestBeforeEntry {
     best_before_date: i64,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct Supplier {
 	id: i64,
 	name: String,
@@ -376,13 +376,13 @@ pub struct Supplier {
 	website: String,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct EanAlias {
 	ean: i64,
 	real_ean: i64,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct EanAliasWithName {
 	ean: i64,
 	real_ean: i64,
@@ -398,7 +398,7 @@ pub struct NewProduct {
     guestprice: String,
 }
 
-#[derive(FromForm, Type, Deserialize, Serialize)]
+#[derive(FromForm, zbus::Type, Deserialize, Serialize)]
 pub struct NewSupplier {
     name: String,
     postal_code: String,
@@ -408,7 +408,7 @@ pub struct NewSupplier {
     website: String,
 }
 
-#[derive(Type, Clone, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Deserialize, Serialize)]
 pub struct UserInfo {
 	id: i32,
 	firstname: String,
@@ -426,7 +426,7 @@ pub struct UserInfo {
 	rfid: Vec<String>,
 }
 
-#[derive(Type, Clone, Copy, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Copy, Deserialize, Serialize)]
 pub struct UserAuth {
 	id: i32,
     superuser: bool,
@@ -435,40 +435,40 @@ pub struct UserAuth {
     auth_users: bool,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct Product {
 	ean: i64,
 	name: String,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 struct UserBasicInfo {
 	id: i32,
 	firstname: String,
 	lastname: String,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct InvoiceEntry {
 	timestamp: i64,
 	product: Product,
 	price: i32,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct SalesEntry {
 	timestamp: i64,
     user: UserBasicInfo,
 	product: Product,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct UserSaleStatsEntry {
     timedatecode: String,
     count: i32,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct CashboxDiff {
 	user: i32,
 	amount: i32,
@@ -482,13 +482,13 @@ pub struct NamedCashboxDiff {
 	timestamp: i64,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct ProductCategory {
     id: i32,
     name: String,
 }
 
-#[derive(Type, Deserialize, Serialize)]
+#[derive(zbus::Type, Deserialize, Serialize)]
 pub struct ProductDetails {
     ean: i64,
     name: String,

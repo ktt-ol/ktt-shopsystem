@@ -14,7 +14,7 @@
  */
 
 use std::{error::Error, future::pending};
-use zbus::{connection, DBusError, interface, zvariant};
+use zbus::{connection, DBusError, interface};
 use serde::{Serialize, Deserialize};
 use chrono::prelude::*;
 use chrono::Datelike;
@@ -59,7 +59,7 @@ impl From<std::io::Error> for PDFError {
     }
 }
 
-#[derive(Deserialize, Serialize, zvariant::Type, zvariant::Value, Clone, Default)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone, Default)]
 struct InvoiceRecipient {
 	firstname: String,
 	lastname: String,
@@ -69,13 +69,13 @@ struct InvoiceRecipient {
 	gender: String,
 }
 
-#[derive(Deserialize, Serialize, zvariant::Type, zvariant::Value, Clone)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone)]
 struct Product {
 	ean: i64,
 	name: String,
 }
 
-#[derive(Deserialize, Serialize, zvariant::Type, zvariant::Value, Clone)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone)]
 struct InvoiceEntry {
 	timestamp: i64,
 	product: Product,
@@ -807,9 +807,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let pdf = PDFInvoice { renderer: renderer };
 
-    let _connection = connection::Builder::system()?
-        .name("io.mainframe.shopsystem.InvoicePDF")?
-        .serve_at("/io/mainframe/shopsystem/invoicepdf", pdf)?
+    let _connection = connection::Builder::system()
+        .name("io.mainframe.shopsystem.InvoicePDF")
+        .serve_at("/io/mainframe/shopsystem/invoicepdf", pdf)
         .build()
         .await?;
 

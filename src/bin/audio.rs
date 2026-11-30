@@ -99,9 +99,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         player: player,
     };
 
-    let connection = connection::Builder::system()?
-        .name("io.mainframe.shopsystem.AudioPlayer")?
-        .serve_at("/io/mainframe/shopsystem/audio", audio)?
+    let connection = connection::Builder::system()
+        .name("io.mainframe.shopsystem.AudioPlayer")
+        .serve_at("/io/mainframe/shopsystem/audio", audio)
         .build()
         .await?;
 

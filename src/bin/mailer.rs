@@ -37,12 +37,6 @@ impl From<zbus::Error> for MailerError {
     }
 }
 
-impl From<zbus::zvariant::Error> for MailerError {
-    fn from(err: zbus::zvariant::Error) -> MailerError {
-        MailerError::DBusError(err.to_string())
-    }
-}
-
 impl From<lettre::address::AddressError> for MailerError {
     fn from(err: lettre::address::AddressError) -> MailerError {
         MailerError::AddressError(err.to_string())
@@ -76,25 +70,25 @@ impl TryFrom<MailContact> for lettre::message::Mailbox {
     }
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize, Serialize, zbus::Type)]
 enum MessageType {
 	Plain,
 	Html
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type, zbus::zvariant::Value, Clone)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone)]
 struct MailContact {
 	name: String,
 	email: String,
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type, zbus::zvariant::Value, Clone)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone)]
 struct MailDate {
 	date: u64,
 	timezone: String,
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize, Serialize, zbus::Type)]
 enum RecipientType {
 	To,
 	Cc,
@@ -311,7 +305,7 @@ impl Mailer {
 
     async fn create_mail(&mut self) -> Result<String, MailerError> {
 		let path = format!("/io/mainframe/shopsystem/mail/{}", self.mailcounter);
-        let dbuspath = zbus::zvariant::ObjectPath::try_from(path.clone())?;
+        let dbuspath = zbus::ObjectPath::try_from(path.clone())?;
 
 		let mail = DBusMail {
             mail: Mail {
@@ -346,8 +340,8 @@ impl Mailer {
             return Err(MailerError::NoMail("No such mail".to_string()));
         }
 
-        let dbuspath = zbus::zvariant::ObjectPath::try_from(path.clone())?;
-        let result = self.mailconnection.object_server().remove::<DBusMail, &zbus::zvariant::ObjectPath>(&dbuspath).await?;
+        let dbuspath = zbus::ObjectPath::try_from(path.clone())?;
+        let result = self.mailconnection.object_server().remove::<DBusMail, &zbus::ObjectPath>(&dbuspath).await?;
 
         if !result {
             return Err(MailerError::NoMail("Failed to remove mail".to_string()));
@@ -362,7 +356,7 @@ impl Mailer {
             return Err(MailerError::NoMail("No such mail".to_string()));
         }
 
-        let dbuspath = zbus::zvariant::ObjectPath::try_from(path.clone())?;
+        let dbuspath = zbus::ObjectPath::try_from(path.clone())?;
         let srv = self.mailconnection.object_server();
         let iface = srv.interface::<_, DBusMail>(&dbuspath).await?;
         let mail = &iface.get_mut().await.mail;
@@ -409,9 +403,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         mailconnection: Connection::system().await?,
     };
 
-    let _connection = connection::Builder::system()?
-        .name("io.mainframe.shopsystem.Mailer")?
-        .serve_at("/io/mainframe/shopsystem/mailer", mailer)?
+    let _connection = connection::Builder::system()
+        .name("io.mainframe.shopsystem.Mailer")
+        .serve_at("/io/mainframe/shopsystem/mailer", mailer)
         .build()
         .await?;
 

@@ -47,7 +47,7 @@ impl From<r2d2_sqlite::rusqlite::Error> for DatabaseError {
     }
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct DetailedProduct {
 	ean: i64,
 	name: String,
@@ -57,13 +57,13 @@ struct DetailedProduct {
 	guestprice: i32,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct ProductInfo {
 	ean: i64,
 	name: String,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct DetailedProductInfo {
 	ean: i64,
     aliases: Vec<i64>,
@@ -75,14 +75,14 @@ struct DetailedProductInfo {
     deprecated: bool,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct PriceEntry {
 	valid_from: i64,
 	memberprice: i32,
 	guestprice: i32,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct RestockEntry {
 	timestamp: i64,
 	amount: u32,
@@ -91,39 +91,39 @@ struct RestockEntry {
 	best_before_date: i64,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct Product {
 	ean: i64,
 	name: String,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct InvoiceEntry {
 	timestamp: i64,
 	product: Product,
 	price: i32,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct SalesEntry {
 	timestamp: i64,
     user: UserBasicInfo,
 	product: Product,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct UserSaleStatsEntry {
     timedatecode: String,
     count: i32,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct Category {
 	id: i32,
 	name: String,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct Supplier {
 	id: i64,
 	name: String,
@@ -134,13 +134,13 @@ struct Supplier {
 	website: String,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct EanAlias {
 	ean: i64,
 	real_ean: i64,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct UserAuth {
 	id: i32,
 	superuser: bool,
@@ -149,14 +149,14 @@ struct UserAuth {
 	auth_users: bool,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct UserBasicInfo {
 	id: i32,
 	firstname: String,
 	lastname: String,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct UserInfo {
 	id: i32,
 	firstname: String,
@@ -206,7 +206,7 @@ impl UserInfo {
     }
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct BestBeforeEntry {
 	ean: i64,
 	name: String,
@@ -214,14 +214,14 @@ struct BestBeforeEntry {
 	best_before_date: i64,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct CashboxDiff {
 	user: i32,
 	amount: i32,
 	timestamp: i64,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize,Serialize, zbus::Type)]
 struct ProductMetadata {
     product_size: u32,
     product_size_is_weight: bool,
@@ -1241,9 +1241,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         pool: pool,
     };
 
-    let _connection = connection::Builder::system()?
-        .name("io.mainframe.shopsystem.Database")?
-        .serve_at("/io/mainframe/shopsystem/database", db)?
+    let _connection = connection::Builder::system()
+        .name("io.mainframe.shopsystem.Database")
+        .serve_at("/io/mainframe/shopsystem/database", db)
         .build()
         .await?;
 

@@ -14,7 +14,7 @@
  */
 use std::error::Error;
 use clap::{ArgGroup, Parser};
-use zbus::{Connection, proxy, zvariant::Type};
+use zbus::{Connection, proxy};
 use serde::{Serialize, Deserialize};
 use chrono::{Datelike, offset::TimeZone, prelude::*};
 use unicode_segmentation::UnicodeSegmentation;
@@ -107,7 +107,7 @@ struct Cli {
     user: Option<i32>,
 }
 
-#[derive(Type, Clone, Deserialize, Serialize)]
+#[derive(zbus::Type, Clone, Deserialize, Serialize)]
 pub struct UserInfo {
 	id: i32,
 	firstname: String,
@@ -125,7 +125,7 @@ pub struct UserInfo {
 	rfid: Vec<String>,
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type, zbus::zvariant::Value, Clone, Default)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone, Default)]
 pub struct InvoiceRecipient {
 	firstname: String,
 	lastname: String,
@@ -135,20 +135,20 @@ pub struct InvoiceRecipient {
 	gender: String,
 }
 
-#[derive(Deserialize,Serialize, zbus::zvariant::Type, zbus::zvariant::Value)]
+#[derive(Deserialize,Serialize, zbus::Type, zbus::Variant)]
 pub struct Product {
 	ean: i64,
 	name: String,
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type, zbus::zvariant::Value)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant)]
 pub struct InvoiceEntry {
 	timestamp: i64,
 	product: Product,
 	price: i32,
 }
 
-#[derive(Deserialize, Serialize, PartialEq, Copy, Clone, zbus::zvariant::Type)]
+#[derive(Deserialize, Serialize, PartialEq, Copy, Clone, zbus::Type)]
 pub enum MessageType {
 	Plain,
 	Html
@@ -220,13 +220,13 @@ trait ShopMailer {
     fn send_mail(&self, path: String) -> zbus::Result<()>;
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type, zbus::zvariant::Value, Clone)]
+#[derive(Deserialize, Serialize, zbus::Type, zbus::Variant, Clone)]
 pub struct MailContact {
 	name: String,
 	email: String,
 }
 
-#[derive(Deserialize, Serialize, zbus::zvariant::Type)]
+#[derive(Deserialize, Serialize, zbus::Type)]
 pub enum RecipientType {
 	To,
 	Cc,
@@ -304,7 +304,7 @@ impl Invoicer {
 		println!("{}\n{:?}\nUsers: {}", mailtitle, ts, users.len() );
 
 		let treasurer_path = mailer.create_mail().await?;
-        let treasurer_mail = ShopMailProxy::builder(&dbus_connection).path(treasurer_path.clone())?.build().await?;
+        let treasurer_mail = ShopMailProxy::builder(&dbus_connection).path(treasurer_path.clone()).build().await?;
 		treasurer_mail.set_from(MailContact {name: sendername.clone(), email: self.mailfromaddress.clone()}).await?;
 		treasurer_mail.set_subject(mailtitle.clone()).await?;
 		treasurer_mail.add_recipient(MailContact {name: "Schatzmeister".to_string(), email: self.treasurermailaddress.clone()}, RecipientType::To).await?;
@@ -333,7 +333,7 @@ impl Invoicer {
                 println!("{} ({} {})...", userdata.id, &userdata.firstname, &userdata.lastname);
 
                 let mail_path = mailer.create_mail().await?;
-                let mail = ShopMailProxy::builder(&dbus_connection).path(mail_path.clone())?.build().await?;
+                let mail = ShopMailProxy::builder(&dbus_connection).path(mail_path.clone()).build().await?;
                 mail.set_from(MailContact {name: sendername.clone(), email: self.mailfromaddress.clone()}).await?;
                 mail.set_subject(mailtitle.clone()).await?;
                 let recipientname = format!("{} {}", &userdata.firstname, &userdata.lastname);
