@@ -239,12 +239,6 @@ impl UserInfoList {
 }
 
 #[derive(Deserialize, Serialize)]
-struct SystemUser {
-    uid: i32,
-    name: String,
-}
-
-#[derive(Deserialize, Serialize)]
 struct Session {
     uid: i32,
     name: String,
