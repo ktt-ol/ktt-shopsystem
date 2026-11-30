@@ -6,12 +6,23 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build_and_test:
+  build_and_test_x86:
     name: ktt-shopsystem
     runs-on: ubuntu-24.04
     strategy:
       matrix:
         architecture: [i386, amd64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Build
+        run: ./.github/actions/container-build ${{ matrix.architecture }}
+  build_and_test_arm:
+    name: ktt-shopsystem
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        architecture: [arm64]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
