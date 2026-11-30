@@ -14,7 +14,7 @@
  */
 
 #[macro_use] extern crate rocket;
-use rocket_dyn_templates::{Template, context};
+use rocket_dyn_templates::{Template, Templating, context, tera};
 use rocket::serde::json::Json;
 use rocket::fs::TempFile;
 use rocket::response::status::Forbidden;
@@ -22,7 +22,6 @@ use serde::{Deserialize, Serialize};
 use rocket::form::Form;
 use rocket::data::Capped;
 use rocket::http::{Cookie, CookieJar};
-use std::{collections::HashMap, hash::BuildHasher};
 use zbus;
 use zbus::{Connection, proxy};
 use rand::{RngExt, distr::Alphanumeric};
@@ -2308,68 +2307,34 @@ fn not_found() -> &'static str {
     "could not find the page (404)"
 }
 
-fn gendericon<S: BuildHasher>(value: &rocket_dyn_templates::tera::Value, _: &HashMap<String, rocket_dyn_templates::tera::Value, S>) -> rocket_dyn_templates::tera::Result<rocket_dyn_templates::tera::Value> {
-    let val = rocket_dyn_templates::tera::try_get_value!("gendericon", "value", String, value);
-    let result = match val.as_str() {
+fn gendericon(val: &str, _: tera::Kwargs, _: &tera::State) -> &'static str {
+    match val {
         "masculinum" => "<span class=\"bi-gender-male\"></span>",
         "femininum" => "<span class=\"bi-gender-female\"></span>",
         _ => "<span class=\"bi-question\"></span>",
-    };
-    Ok(rocket_dyn_templates::tera::to_value(result).unwrap())
+    }
 }
 
-fn cent2euro<S: BuildHasher>(value: &rocket_dyn_templates::tera::Value, _: &HashMap<String, rocket_dyn_templates::tera::Value, S>) -> rocket_dyn_templates::tera::Result<rocket_dyn_templates::tera::Value> {
-    let cent = rocket_dyn_templates::tera::try_get_value!("cent2euro", "value", i32, value);
-    let euro = cent / 100;
-    let cent = (cent % 100).abs();
-    let result = format!("{}.{:02}", euro, cent);
-    Ok(rocket_dyn_templates::tera::to_value(result).unwrap())
+fn cent2euro(cent: i32, _: tera::Kwargs, _: &tera::State) -> String {
+    let sign = if cent < 0 { "-" } else { "" };
+    let abs_cent = cent.unsigned_abs();
+    format!("{}{}.{:02}", sign, abs_cent / 100, abs_cent % 100)
 }
 
-fn togglebutton<S: BuildHasher>(args: &HashMap<String, rocket_dyn_templates::tera::Value, S>) -> rocket_dyn_templates::tera::Result<rocket_dyn_templates::tera::Value> {
-    /* expects the following arguments: clickable, enabled, buttonid, enabledStr (default="Yes"), disabledStr (default = "No") */
-    let clickable = match args.get("clickable") {
-        Some(val) => match rocket_dyn_templates::serde::json::from_value::<bool>(val.clone()) {
-            Ok(v) =>  v,
-            Err(_) => { return Err("oops".into()) },
-        },
-        None => { return Err("oops".into()) },
-    };
-    let enabled = match args.get("enabled") {
-        Some(val) => match rocket_dyn_templates::serde::json::from_value::<bool>(val.clone()) {
-            Ok(v) =>  v,
-            Err(_) => { return Err("oops".into()) },
-        },
-        None => { return Err("oops".into()) },
-    };
-    let buttonid = match args.get("buttonid") {
-        Some(val) => match rocket_dyn_templates::serde::json::from_value::<String>(val.clone()) {
-            Ok(v) =>  v,
-            Err(_) => { return Err("oops".into()) },
-        },
-        None => { return Err("oops".into()) },
-    };
-    let enabled_str = match args.get("enabledStr") {
-        Some(val) => match rocket_dyn_templates::serde::json::from_value::<String>(val.clone()) {
-            Ok(v) =>  v,
-            Err(_) => { return Err("oops".into()) },
-        },
-        None => { String::from("Yes") },
-    };
-    let disabled_str = match args.get("disabledStr") {
-        Some(val) => match rocket_dyn_templates::serde::json::from_value::<String>(val.clone()) {
-            Ok(v) =>  v,
-            Err(_) => { return Err("oops".into()) },
-        },
-        None => { String::from("No") },
-    };
+fn togglebutton(kwargs: tera::Kwargs, _: &tera::State) -> tera::TeraResult<String> {
+    let clickable: bool = kwargs.must_get("clickable")?;
+    let enabled: bool = kwargs.must_get("enabled")?;
+    let buttonid: &str = kwargs.must_get("buttonid")?;
+    let enabled_str: &str = kwargs.get("enabledStr")?.unwrap_or("Yes");
+    let disabled_str: &str = kwargs.get("disabledStr")?.unwrap_or("No");
 
-    let clickable = if clickable { "" } else { "disabled" };
+    let clickable_cls = if clickable { "" } else { "disabled" };
     let color = if enabled { "btn-success" } else { "btn-danger" };
     let buttonval = if enabled { enabled_str } else { disabled_str };
 
-    let result = format!("<button id=\"{buttonid}\" class=\"btn {color} {clickable}\" type=\"button\">{buttonval}</button>");
-    Ok(rocket_dyn_templates::tera::to_value(result).unwrap())
+    Ok(format!(
+        "<button id=\"{buttonid}\" class=\"btn {color} {clickable_cls}\" type=\"button\">{buttonval}</button>"
+    ))
 }
 
 #[launch]
@@ -2399,7 +2364,7 @@ fn rocket() -> _ {
             user_sound_theme_set, user_password_set, user_toggle_auth, user_invoice,
             user_invoice_full, user_stats, user_import, user_import_upload,
             user_import_apply, user_import_pgp, user_import_pgp_upload, sales])
-        .attach(Template::custom(|engines| {
+        .attach(Templating::init(|engines| {
             engines.tera.register_filter("cent2euro", cent2euro);
             engines.tera.register_filter("gendericon", gendericon);
             engines.tera.register_function("togglebutton", togglebutton);

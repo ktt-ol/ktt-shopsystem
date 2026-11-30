@@ -12,7 +12,7 @@ readme = "README.md"
 [dependencies]
 rocket = { version = "0.5.4", features = ["json"] }
 tokio = { version = "1", features = ["full"] }
-rocket_dyn_templates = { version = "0.2.0", features = ["tera"] }
+rocket_dyn_templates = { version = "0.3.0", features = ["tera"] }
 serde = { version = "1.0" }
 serde_json = { version = "1.0" }
 zbus = { version = "6", default-features = false, features = ["proxy", "service", "tokio"] }
