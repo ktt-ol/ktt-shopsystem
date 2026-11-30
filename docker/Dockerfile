@@ -2,9 +2,10 @@ ARG DEBIAN_ARCH=i386
 ARG DEBIAN_RELEASE=testing
 FROM ${DEBIAN_ARCH}/debian:${DEBIAN_RELEASE}
 ARG RUST_ARCH=i686-unknown-linux-gnu
-ENV DEBIAN_FRONTEND noninteractive
+ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -y update ; \
+	apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
 	ca-certificates curl \
 	build-essential \
 	libgpgme11-dev \
@@ -26,7 +27,7 @@ RUN set -ex && \
     useradd shop && \
     mkdir -p /var/run/dbus
 
-ENV SBC_DIR /mnt/ktt-shopsystem
+ENV SBC_DIR=/mnt/ktt-shopsystem
 WORKDIR $SBC_DIR
 
 COPY tmux-config /root/.tmux.conf
